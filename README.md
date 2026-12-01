@@ -60,6 +60,16 @@ To host it, enable **GitHub Pages** for this repository (Settings → Pages → 
 | `index.html` | The complete application (interface and statistics engine) |
 | `engine.js` | The statistics engine on its own: designs, least-squares fitting, ANOVA, diagnostics and desirability. It can be used from Node.js (`require('./engine.js')`) |
 
+## Examples
+
+The `examples/` folder holds ready-to-open datasets:
+
+| File | Design | How to open |
+|---|---|---|
+| `briquette-bbd-runs.csv` | Box–Behnken, 3 factors (particle size, adhesive concentration, immersion time), 15 runs, 6 responses | Profile menu → Open run sheet (CSV)… |
+| `briquette-bbd.rsm.json` | Same study as a saved project | Profile menu → Load project… |
+| `pyrolysis-ccd-runs.csv` | Face-centred CCD, 3 factors, 20 runs, partly completed | Profile menu → Open run sheet (CSV)… |
+
 ## Validation
 
 The regression coefficients, standard errors, p-values, model F-value and predicted R² were checked against NumPy/SciPy on a full CCD dataset and match to machine precision.

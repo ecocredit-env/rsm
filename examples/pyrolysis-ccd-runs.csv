@@ -1,0 +1,21 @@
+Std,Run,Point type,A: Temperature (°C),B: Heating rate (°C/min),C: Residence time (min),Yield (wt%)
+1,1,Factorial,300,10,45,62.19
+2,2,Factorial,500,10,45,39.83
+3,3,Factorial,300,20,45,67.13
+4,4,Factorial,500,20,45,
+5,5,Factorial,300,10,120,
+6,6,Factorial,500,10,120,
+7,7,Factorial,300,20,120,
+8,8,Factorial,500,20,120,28.96
+9,9,Axial,300,15,82.5,
+10,10,Axial,500,15,82.5,
+11,11,Axial,400,10,82.5,
+12,12,Axial,400,20,82.5,57.875
+13,13,Axial,400,15,45,
+14,14,Axial,400,15,120,
+15,15,Centre,400,15,82.5,42.19
+16,16,Centre,400,15,82.5,43.15
+17,17,Centre,400,15,82.5,41.89
+18,18,Centre,400,15,82.5,42.64
+19,19,Centre,400,15,82.5,42.002
+20,20,Centre,400,15,82.5,43.07
