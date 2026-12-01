@@ -153,6 +153,12 @@ table.bk td:first-child,table.bk th:first-child{text-align:left}
   <div class="dd"><button class="ib" aria-label="Project" style="width:56px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.2"/><path d="M6.2 18.4c1.3-2.3 3.4-3.4 5.8-3.4s4.5 1.1 5.8 3.4"/></svg><svg viewBox="0 0 10 10" style="width:10px;height:10px;margin-left:-6px"><path d="M0 2h10L5 8z" fill="currentColor"/></svg></button><div class="menu r" id="mProj"></div></div>
  </div>
 </header>
+<dialog class="help" id="csvDlg"><h2>Open run sheet</h2><p style="color:#5a6b7d;font-size:14px;margin:0 0 12px" id="csvInfo"></p>
+<div class="scroll" style="max-height:46vh"><table class="ftab" style="font-size:14px"><thead><tr><th>Column</th><th>Use as</th><th>Levels / values</th></tr></thead><tbody id="csvMap"></tbody></table></div>
+<label class="f" for="csvTitle">Study title</label><input id="csvTitle" style="background:#fff;color:#1d2d40">
+<p style="color:#5a6b7d;font-size:14px" id="csvGuess"></p>
+<div class="row"><button class="btn pri" id="csvOk">Open as new project</button><button class="btn" id="csvCancel" style="color:#1d2d40">Cancel</button></div><p class="warn" id="csvErr" hidden></p></dialog>
+<input type="file" id="csvOpen" accept=".csv,.txt,.tsv" hidden>
 <dialog class="help" id="help"><h2>Using RSM Studio</h2><ol>
 <li><b>Design</b>: choose CCD, Box–Behnken or factorial, set factor names and levels, add responses, then press <i>Generate design</i>.</li>
 <li><b>Data</b>: run the experiments in the randomised run order and type each response; leave unfinished runs blank. Paste blocks from Excel or import a CSV.</li>
@@ -262,7 +268,7 @@ table.bk td:first-child,table.bk th:first-child{text-align:left}
   <div class="card gl"><h2>Word report</h2><p>Design, data, model summary, ANOVA, fit statistics, coefficients, equations, interpretation and figures (.docx).</p><button class="btn pri" id="xDocx">Download .docx</button><div class="prog" id="xDocxP"></div></div>
   <div class="card gl"><h2>PowerPoint deck</h2><p>One slide per table and figure, widescreen 16:9 (.pptx).</p><button class="btn pri" id="xPptx">Download .pptx</button><div class="prog" id="xPptxP"></div></div>
   <div class="card gl"><h2>Run sheet</h2><p>Design matrix and all responses as CSV, for Excel or Origin.</p><button class="btn" id="xCsv">Download .csv</button></div>
-  <div class="card gl"><h2>Project file</h2><p>Save everything and load it later. Work is also kept in this browser automatically.</p><div class="row"><button class="btn" id="xSave">Save .json</button><label class="btn" style="display:flex;align-items:center">Load…<input type="file" id="xLoad" accept=".json" hidden></label><button class="btn" id="xReset">Reset to example</button></div></div>
+  <div class="card gl"><h2>Project file</h2><p>Save everything and load it later, or start a project straight from a CSV run sheet. Work is also kept in this browser automatically.</p><div class="row"><button class="btn" id="xSave">Save .json</button><label class="btn" style="display:flex;align-items:center">Load…<input type="file" id="xLoad" accept=".json" hidden></label><button class="btn" onclick="document.getElementById('csvOpen').click()">Open run sheet (CSV)…</button><button class="btn" id="xReset">Reset to example</button></div></div>
  </div>
 </section>
 </main>
@@ -776,6 +782,49 @@ $('#xLoad').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const 
 let rsArm=0;$('#xReset').onclick=()=>{if(!rsArm){rsArm=1;$('#xReset').textContent='Click again to reset';setTimeout(()=>{rsArm=0;$('#xReset').textContent='Reset to example'},3000);return}S=EX();buildRuns();S.runs.forEach((r,i)=>r.Y[0]=S._y[i]);delete S._y;OPT=null;touch();location.hash='#design';route();toast('Example restored')};
 
 
+
+// ---------- open run sheet (CSV) as a new project ----------
+let CSVD=null;
+function parseCSV(txt){txt=txt.replace(/^﻿/,'').replace(/\r/g,'');const sep=txt.split('\n')[0].includes('\t')?'\t':(txt.split('\n')[0].split(';').length>txt.split('\n')[0].split(',').length?';':',');
+ const rows=[];let row=[],cur='',q=false;for(let i=0;i<txt.length;i++){const ch=txt[i];if(q){if(ch==='"'){if(txt[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}else if(ch==='"')q=true;else if(ch===sep){row.push(cur.trim());cur=''}else if(ch==='\n'){row.push(cur.trim());rows.push(row);row=[];cur=''}else cur+=ch}
+ if(cur!==''||row.length){row.push(cur.trim());rows.push(row)}return rows.filter(r=>r.some(c=>c!==''))}
+function splitName(s){s=s.replace(/^[A-Z]\s*[:–-]\s*/,'').trim();const m=s.match(/^(.*?)\s*\(([^)]*)\)\s*$/);return m?{name:m[1].trim(),unit:m[2].trim()}:{name:s,unit:''}}
+$('#csvOpen').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const rows=parseCSV(await f.text());if(rows.length<3){toast('That file has no data rows');return}
+ const head=rows[0],body=rows.slice(1);const cols=head.map((hd,c)=>{const vals=body.map(r=>(r[c]??'').replace(',','.'));const nums=vals.filter(v=>v!==''&&isFinite(+v)).map(Number);const lv=[...new Set(nums)].sort((a,b)=>a-b);
+  const key=hd.toLowerCase().trim();let use='response';
+  if(/^(std|std order|run|run order|order|point type|type|block|space type|id|no\.?|sl\.? ?no\.?)$/.test(key))use='ignore';
+  else if(nums.length<vals.filter(v=>v!=='').length)use='ignore';
+  else if(nums.length===body.length&&lv.length>=2&&lv.length<=5&&lv.length<body.length/2)use='factor';
+  else if(nums.length===0)use='ignore';
+  return {hd,c,use,lv,n:nums.length}});
+ CSVD={cols,body,file:f.name};
+ $('#csvInfo').textContent=`${f.name}: ${body.length} runs, ${head.length} columns. Check which columns are factors and which are responses.`;
+ $('#csvTitle').value=f.name.replace(/\.(csv|txt|tsv)$/i,'').replace(/[-_]+/g,' ').replace(/\brsm\b|\bruns\b/gi,'').trim()||'Imported study';
+ $('#csvMap').innerHTML=cols.map((o,i)=>`<tr><td style="color:#1d2d40;font-weight:600">${esc(o.hd)}</td><td><select data-ci="${i}" style="background:#fff;color:#1d2d40;min-height:36px;font-size:14px">${['factor','response','ignore'].map(u=>`<option value="${u}"${o.use===u?' selected':''}>${u[0].toUpperCase()+u.slice(1)}</option>`).join('')}</select></td><td style="color:#5a6b7d;font-size:13px">${o.lv.length<=5?esc(o.lv.join(', ')):`${o.n} values, ${fmt(o.lv[0])} to ${fmt(o.lv[o.lv.length-1])}`}</td></tr>`).join('');
+ $('#csvErr').hidden=true;csvGuess();$('#csvDlg').showModal()};
+$('#csvMap').addEventListener('change',e=>{const s=e.target.closest('[data-ci]');if(s){CSVD.cols[+s.dataset.ci].use=s.value;csvGuess()}});
+function csvBuild(){const fc=CSVD.cols.filter(o=>o.use==='factor'),rc=CSVD.cols.filter(o=>o.use==='response');if(fc.length<2)throw new Error('Choose at least 2 factor columns.');if(fc.length>6)throw new Error('At most 6 factors are supported.');if(!rc.length)throw new Error('Choose at least 1 response column.');
+ const factors=fc.map(o=>{const lv=o.lv,lo=lv.length>=5?lv[1]:lv[0],hi=lv.length>=5?lv[lv.length-2]:lv[lv.length-1];return Object.assign(splitName(o.hd),{lo,hi})});
+ if(factors.some(f=>!(f.hi>f.lo)))throw new Error('Every factor needs at least two different levels.');
+ const X=CSVD.body.map(r=>fc.map(o=>+String(r[o.c]).replace(',','.'))),C=X.map(x=>x.map((v,j)=>(v-(factors[j].lo+factors[j].hi)/2)/((factors[j].hi-factors[j].lo)/2)));
+ const k=fc.length,z=c=>c.filter(v=>Math.abs(v)<1e-6).length;
+ const isAx=c=>z(c)===k-1,isCorner=c=>c.every(v=>Math.abs(Math.abs(v)-1)<1e-6),isCen=c=>z(c)===k;
+ let type='ff2',alpha='face',alphaV=1;
+ if(C.some(isAx)&&C.some(isCorner)){type='ccd';const a=Math.max(...C.filter(isAx).map(c=>Math.max(...c.map(Math.abs))));alphaV=+a.toFixed(4);const rot=Math.pow(2**k,.25);alpha=Math.abs(a-1)<1e-3?'face':Math.abs(a-rot)<2e-3?'rotatable':'custom'}
+ else if(k>=3&&C.filter(c=>!isCen(c)).every(c=>z(c)===k-2&&c.every(v=>Math.abs(v)<1e-6||Math.abs(Math.abs(v)-1)<1e-6)))type='bbd';
+ else if(C.some(c=>z(c)>0&&!isCen(c)))type='ff3';
+ const tc=CSVD.cols.find(o=>/^(point type|type|space type)$/i.test(o.hd.trim())),sc=CSVD.cols.find(o=>/^std( order)?$/i.test(o.hd.trim())),rn=CSVD.cols.find(o=>/^run( order)?$/i.test(o.hd.trim()));
+ const lab=c=>isCen(c)?'Centre':type==='ccd'?(isAx(c)?'Axial':'Factorial'):type==='bbd'?'Edge':'Factorial';
+ const runs=CSVD.body.map((r,i)=>({std:sc&&isFinite(+r[sc.c])?+r[sc.c]:i+1,run:rn&&isFinite(+r[rn.c])?+r[rn.c]:i+1,type:tc&&r[tc.c]?r[tc.c].replace(/^center$/i,'Centre'):lab(C[i]),X:X[i],
+  Y:rc.map(o=>{const v=String(r[o.c]??'').replace(',','.');return v!==''&&isFinite(+v)?+v:null})}));
+ return {title:$('#csvTitle').value.trim()||'Imported study',design:{type,alpha,alphaV,k,centers:C.filter(isCen).length},sortBy:'std',factors,
+  responses:rc.map(o=>Object.assign(splitName(o.hd),{cfg:{order:'auto',tr:'none',red:false},goal:{goal:'none',imp:3}})),runs}}
+function csvGuess(){try{const p=csvBuild(),nm={ccd:'central composite',bbd:'Box–Behnken',ff3:'3-level factorial',ff2:'2-level factorial'}[p.design.type];
+ $('#csvGuess').textContent=`Detected: ${nm} design${p.design.type==='ccd'?` (α = ${p.design.alphaV})`:''}, ${p.factors.length} factors (${p.factors.map(f=>`${f.name} ${+(+f.lo).toPrecision(6)}–${+(+f.hi).toPrecision(6)}${f.unit?' '+f.unit:''}`).join('; ')}), ${p.responses.length} response${p.responses.length>1?'s':''}, ${p.design.centers} centre point${p.design.centers===1?'':'s'}.`;$('#csvErr').hidden=true;$('#csvOk').disabled=false}
+ catch(er){$('#csvGuess').textContent='';$('#csvErr').textContent=er.message;$('#csvErr').hidden=false;$('#csvOk').disabled=true}}
+$('#csvOk').onclick=()=>{try{S=csvBuild();OPT=null;AR=0;G.ri=0;G.i=0;G.j=1;G.hold=[];touch();$('#csvDlg').close();if(location.hash==='#analysis')route();else location.hash='#analysis';toast('Opened '+CSVD.file)}catch(er){$('#csvErr').textContent=er.message;$('#csvErr').hidden=false}};
+$('#csvCancel').onclick=()=>$('#csvDlg').close();
+
 // ---------- top bar menus ----------
 const CARET='<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 2h10L5 8z" fill="currentColor"/></svg>';
 const go=(v,fn)=>()=>{$$('.dd.open').forEach(d=>d.classList.remove('open'));document.activeElement&&document.activeElement.blur();if(location.hash!=='#'+v)location.hash='#'+v;else route();if(fn)setTimeout(fn,150)};
@@ -793,7 +842,7 @@ const mItems=(items,grp)=>items.map(([t,f])=>{ACT.push({t,g:grp,f});return `<but
 $('#nav').innerHTML=MENU.map(m=>`<div class="dd"><a class="top" href="#${m.v}">${m.t}${m.badge?' <b id="nb"></b>':''}${CARET}</a><div class="menu">${mItems(m.items,m.t)}</div></div>`).join('')+
  `<div class="dd"><button class="top" id="learnBtn">Learn <span class="badge">RSM·101</span></button></div>`;
 $('#mExport').innerHTML='<div class="mh">Export</div>'+mItems(MENU[5].items,'Export');
-$('#mProj').innerHTML='<div class="mh">Project</div>'+mItems([['Save project (.json)',()=>$('#xSave').click()],['Load project…',()=>$('#xLoad').click()],['Reset to example…',go('export',()=>{to('#xReset')();$('#xReset').focus()})]],'Project')+'<hr>'+mItems([['Help',()=>$('#help').showModal()]],'Help');
+$('#mProj').innerHTML='<div class="mh">Project</div>'+mItems([['Open run sheet (CSV)…',()=>$('#csvOpen').click()],['Save project (.json)',()=>$('#xSave').click()],['Load project…',()=>$('#xLoad').click()],['Reset to example…',go('export',()=>{to('#xReset')();$('#xReset').focus()})]],'Project')+'<hr>'+mItems([['Help',()=>$('#help').showModal()]],'Help');
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){e.preventDefault();ACT[+b.dataset.a].f();return}
  const ib=e.target.closest('.icons .dd>.ib');$$('.icons .dd.open').forEach(d=>{if(!ib||d!==ib.parentElement)d.classList.remove('open')});if(ib){ib.parentElement.classList.toggle('open');if(ib.id==='findBtn'){$('#findIn').value='';findRender();$('#findIn').focus()}}});
 function findRender(){const q=$('#findIn').value.trim().toLowerCase();const r=ACT.map((a,i)=>({a,i})).filter(o=>!q||(o.a.t+' '+o.a.g).toLowerCase().includes(q)).slice(0,12);

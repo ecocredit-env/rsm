@@ -18,6 +18,7 @@ Everything runs in the browser in one HTML file. There is no server and no insta
 - Works with incomplete data: leave unfinished runs blank
 - Paste blocks straight from Excel, or import a CSV
 - Factor levels are editable for historical or custom runs
+- **Open run sheet (CSV)** from the project menu to start a new project from any CSV: factor and response columns, design type (CCD, Box–Behnken or factorial), levels and centre points are detected automatically, then confirmed before opening
 
 **Analysis**
 - Fit summary across linear, 2FI, quadratic and cubic models (sequential p-value, lack of fit, adjusted and predicted R²), with a suggested model
