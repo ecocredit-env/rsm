@@ -2,7 +2,7 @@
   "title": "RSM Studio: browser-based response surface methodology",
   "upload_type": "software",
   "description": "Open-source, browser-based tool for response surface methodology: central composite, Box-Behnken and factorial designs; least-squares polynomial models with ANOVA, lack-of-fit testing and diagnostics; rotatable 3D response surfaces; desirability optimisation; and export of manuscript-ready tables and figures to Word and PowerPoint. Results are validated against statsmodels/SciPy and published examples (see validation/VALIDATION.md).",
-  "creators": [{ "name": "Naik, M Renubabu" }],
+  "creators": [{ "name": "Mahapatra, Rintu" }],
   "license": "MIT",
   "keywords": ["response surface methodology", "design of experiments", "central composite design", "Box-Behnken design", "ANOVA", "desirability function"],
   "related_identifiers": [{ "identifier": "https://rsmstudio.org", "relation": "isDocumentedBy", "resource_type": "software" }]

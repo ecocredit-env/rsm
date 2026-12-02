@@ -100,7 +100,7 @@ This runs 23 automated tests with Node.js 18 or newer, with no dependencies. The
 
 If you use RSM Studio in published work, please cite the version you used:
 
-> Naik, M. R. (2026). *RSM Studio: browser-based response surface methodology* (Version 1.0.0) [Computer software]. https://github.com/ecocredit-env/rsm
+> Mahapatra, R. (2026). *RSM Studio: browser-based response surface methodology* (Version 1.0.0) [Computer software]. https://github.com/ecocredit-env/rsm
 
 Citation metadata is in [CITATION.cff](CITATION.cff). GitHub's **Cite this repository** button gives APA and BibTeX formats. Each release is archived on Zenodo with a DOI.
 

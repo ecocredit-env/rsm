@@ -7,7 +7,7 @@
     "test": "node --test tests/engine.test.js"
   },
   "keywords": ["response surface methodology", "design of experiments", "central composite design", "Box-Behnken", "ANOVA", "desirability"],
-  "author": "M Renubabu Naik",
+  "author": "Rintu Mahapatra",
   "license": "MIT",
   "repository": { "type": "git", "url": "https://github.com/ecocredit-env/rsm.git" },
   "homepage": "https://rsmstudio.org",

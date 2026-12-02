@@ -10,8 +10,8 @@ abstract: >-
   to Word and PowerPoint.
 type: software
 authors:
-  - family-names: "Naik"
-    given-names: "M Renubabu"
+  - family-names: "Mahapatra"
+    given-names: "Rintu"
 version: 1.0.0
 date-released: 2026-12-02
 license: MIT
