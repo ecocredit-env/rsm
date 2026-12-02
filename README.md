@@ -2,6 +2,7 @@
 
 [![tests](https://github.com/ecocredit-env/rsm/actions/workflows/tests.yml/badge.svg)](https://github.com/ecocredit-env/rsm/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24739495.svg)](https://doi.org/10.5281/zenodo.24739495)
 [![version](https://img.shields.io/badge/version-1.0.0-informational.svg)](CHANGELOG.md)
 
 A browser-based tool for **Response Surface Methodology (RSM)**: design an experiment, enter results as runs are completed, analyse the models, plot rotatable 3D response surfaces, optimise, and export manuscript-ready tables and figures to Word and PowerPoint.
@@ -100,9 +101,9 @@ This runs 23 automated tests with Node.js 18 or newer, with no dependencies. The
 
 If you use RSM Studio in published work, please cite the version you used:
 
-> Mahapatra, R. (2026). *RSM Studio: browser-based response surface methodology* (Version 1.0.0) [Computer software]. https://github.com/ecocredit-env/rsm
+> Mahapatra, R. (2026). *RSM Studio: browser-based response surface methodology* (Version 1.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24739495
 
-Citation metadata is in [CITATION.cff](CITATION.cff). GitHub's **Cite this repository** button gives APA and BibTeX formats. Each release is archived on Zenodo with a DOI.
+Citation metadata is in [CITATION.cff](CITATION.cff). GitHub's **Cite this repository** button gives APA and BibTeX formats. Version 1.0.0 is archived on Zenodo: [doi.org/10.5281/zenodo.24739495](https://doi.org/10.5281/zenodo.24739495). Each later release gets its own DOI.
 
 ## Contributing
 
