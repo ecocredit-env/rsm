@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Statistical methods
+    url: https://github.com/ecocredit-env/rsm/blob/main/docs/METHODS.md
+    about: Formulas used for every calculation
+  - name: Validation report
+    url: https://github.com/ecocredit-env/rsm/blob/main/validation/VALIDATION.md
+    about: How results were verified against other software and published examples

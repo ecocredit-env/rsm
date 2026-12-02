@@ -90,9 +90,9 @@ const RSM = (() => {
       const R=cols.map(a=>cols.map(b=>a.reduce((s,v,i)=>s+v*b[i],0))), Ri=inv(R); idx.forEach((j,q)=>coef[j].vif=Ri?Ri[q][q]:NaN); }
     const allH1=h.some(v=>v>0.9999);
     const PRESS=allH1?NaN:res.reduce((s,e,i)=>s+(e/(1-h[i]))**2,0);
-    const stud=res.map((e,i)=>e/Math.sqrt(MSE*(1-h[i])));
+    const stud=res.map((e,i)=>e/Math.sqrt(MSE*(1-h[i]))), cooks=stud.map((s,i)=>s*s/p*h[i]/(1-h[i]));
     const fmin=Math.min(...yhat), fmax=Math.max(...yhat);
-    return {n,p,keep,aliased,beta,C,yhat,res,h,stud,mean,SST,SSE,SSM,dfE,dfM,MSE,fM,pM:fP(fM,dfM,dfE),
+    return {n,p,keep,aliased,beta,C,yhat,res,h,stud,cooks,mean,SST,SSE,SSM,dfE,dfM,MSE,fM,pM:fP(fM,dfM,dfE),
       SSpe,dfpe,SSLOF,dfLOF,fLOF:(dfLOF>0&&dfpe>0&&SSpe>1e-12*SST)?(SSLOF/dfLOF)/(SSpe/dfpe):NaN, get pLOF(){return fP(this.fLOF,dfLOF,dfpe);},
       R2:SST>0?SSM/SST:NaN, adjR2:dfE>0?1-(SSE/dfE)/(SST/(n-1)):NaN, predR2:1-PRESS/SST, PRESS,
       sd:Math.sqrt(MSE), cv:100*Math.sqrt(MSE)/Math.abs(mean), adeq:dfE>0?(fmax-fmin)/Math.sqrt(p*MSE/n):NaN, coef,

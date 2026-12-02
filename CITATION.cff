@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use RSM Studio in your research, please cite it as below."
+title: "RSM Studio: browser-based response surface methodology"
+abstract: >-
+  RSM Studio is an open-source, browser-based tool for response surface
+  methodology. It generates central composite, Box-Behnken and factorial
+  designs, fits polynomial models by least squares with ANOVA, lack-of-fit
+  testing and diagnostics, draws rotatable 3D response surfaces, performs
+  desirability optimisation, and exports manuscript-ready tables and figures
+  to Word and PowerPoint.
+type: software
+authors:
+  - family-names: "Naik"
+    given-names: "M Renubabu"
+version: 1.0.0
+date-released: 2026-12-02
+license: MIT
+repository-code: "https://github.com/ecocredit-env/rsm"
+url: "https://rsmstudio.org"
+keywords:
+  - response surface methodology
+  - design of experiments
+  - central composite design
+  - Box-Behnken design
+  - analysis of variance
+  - desirability function

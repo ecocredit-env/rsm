@@ -167,6 +167,7 @@ table.bk td:first-child,table.bk th:first-child{text-align:left}
 <li><b>Optimize</b>: set a goal per response and find the conditions with the highest desirability.</li>
 <li><b>Export</b>: download a Word or PowerPoint report, or copy single tables and figures.</li></ol>
 <p style="color:#5a6b7d;font-size:14px">With incomplete data the app removes terms it cannot estimate yet and lists them; results firm up as runs are added.</p>
+<p style="color:#5a6b7d;font-size:14px;border-top:1px solid #e3e8ee;padding-top:12px">RSM Studio v<span class="ver"></span> · MIT licence · <a href="https://github.com/ecocredit-env/rsm" style="color:#1f4c7c">source code &amp; validation</a><br>Cite as: Naik, M. R. (2026). <i>RSM Studio</i> (Version <span class="ver"></span>) [Computer software]. https://github.com/ecocredit-env/rsm</p>
 <button class="btn pri" id="helpClose">Close</button></dialog>
 <main>
 <!-- DESIGN -->
@@ -367,9 +368,9 @@ const RSM = (() => {
       const R=cols.map(a=>cols.map(b=>a.reduce((s,v,i)=>s+v*b[i],0))), Ri=inv(R); idx.forEach((j,q)=>coef[j].vif=Ri?Ri[q][q]:NaN); }
     const allH1=h.some(v=>v>0.9999);
     const PRESS=allH1?NaN:res.reduce((s,e,i)=>s+(e/(1-h[i]))**2,0);
-    const stud=res.map((e,i)=>e/Math.sqrt(MSE*(1-h[i])));
+    const stud=res.map((e,i)=>e/Math.sqrt(MSE*(1-h[i]))), cooks=stud.map((s,i)=>s*s/p*h[i]/(1-h[i]));
     const fmin=Math.min(...yhat), fmax=Math.max(...yhat);
-    return {n,p,keep,aliased,beta,C,yhat,res,h,stud,mean,SST,SSE,SSM,dfE,dfM,MSE,fM,pM:fP(fM,dfM,dfE),
+    return {n,p,keep,aliased,beta,C,yhat,res,h,stud,cooks,mean,SST,SSE,SSM,dfE,dfM,MSE,fM,pM:fP(fM,dfM,dfE),
       SSpe,dfpe,SSLOF,dfLOF,fLOF:(dfLOF>0&&dfpe>0&&SSpe>1e-12*SST)?(SSLOF/dfLOF)/(SSpe/dfpe):NaN, get pLOF(){return fP(this.fLOF,dfLOF,dfpe);},
       R2:SST>0?SSM/SST:NaN, adjR2:dfE>0?1-(SSE/dfE)/(SST/(n-1)):NaN, predR2:1-PRESS/SST, PRESS,
       sd:Math.sqrt(MSE), cv:100*Math.sqrt(MSE)/Math.abs(mean), adeq:dfE>0?(fmax-fmin)/Math.sqrt(p*MSE/n):NaN, coef,
@@ -422,7 +423,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isNum=v=>v!==null&&v!==''&&v!==undefined&&isFinite(+v);
 const L=RSM.L, lin=(a,b,n)=>[...Array(n)].map((_,i)=>a+(b-a)*i/(n-1));
-const KEY='rsm-studio-v1';
+const KEY='rsm-studio-v1';const VERSION='1.0.0';document.querySelectorAll('.ver').forEach(e=>e.textContent=VERSION);
 const EX=()=>({title:'Pyrolysis yield optimisation',design:{type:'ccd',alpha:'face',alphaV:1.5,k:3,centers:6},sortBy:'std',
  factors:[{name:'Temperature',unit:'°C',lo:300,hi:500},{name:'Heating rate',unit:'°C/min',lo:10,hi:20},{name:'Residence time',unit:'min',lo:45,hi:120}],
  responses:[{name:'Yield',unit:'wt%',cfg:{order:'auto',tr:'none',red:false},goal:{goal:'max',imp:3}}],
@@ -757,7 +758,7 @@ async function collect(prog){const items=[],withFig=$('#xFig').checked,all=$('#x
 function designText(){const d=S.design,nm={ccd:'central composite design (CCD)',bbd:'Box–Behnken design (BBD)',ff3:'three-level full factorial design',ff2:'two-level factorial design'}[d.type];const cnt={};S.runs.forEach(r=>cnt[r.type]=(cnt[r.type]||0)+1);
  return `A ${nm}${d.type==='ccd'?` with α = ${alphaVal().toFixed(3)}`:''} was used to study the effect of ${S.factors.map(f=>f.name.toLowerCase()).join(', ').replace(/, ([^,]*)$/,' and $1')} on ${S.responses.map(r=>r.name.toLowerCase()).join(', ').replace(/, ([^,]*)$/,' and $1')}. The design comprised ${S.runs.length} runs (${Object.entries(cnt).map(([k,v])=>`${v} ${k.toLowerCase()}`).join(', ')} points). Responses were fitted to polynomial models by least squares, and model adequacy was assessed by analysis of variance (ANOVA), lack-of-fit test, coefficients of determination and residual diagnostics.`}
 $('#xDocx').onclick=async()=>{const b=$('#xDocx'),P=m=>$('#xDocxP').textContent=m;b.disabled=true;try{P('Loading Word engine…');await loadDocx();await plotlyReady;const items=await collect(P);P('Assembling document…');const D=docx,ch=[];
- ch.push(new D.Paragraph({heading:D.HeadingLevel.TITLE,children:[new D.TextRun({text:S.title||'Response surface analysis',font:'Times New Roman',size:36,bold:true})]}),new D.Paragraph({children:[new D.TextRun({text:'Response surface methodology report · '+new Date().toLocaleDateString(),italics:true,size:20})]}));
+ ch.push(new D.Paragraph({heading:D.HeadingLevel.TITLE,children:[new D.TextRun({text:S.title||'Response surface analysis',font:'Times New Roman',size:36,bold:true})]}),new D.Paragraph({children:[new D.TextRun({text:'Response surface methodology report · '+new Date().toLocaleDateString()+' · RSM Studio v'+VERSION,italics:true,size:20})]}));
  for(const it of items){if(it.h)ch.push(new D.Paragraph({heading:D.HeadingLevel.HEADING_1,spacing:{before:360,after:120},children:[new D.TextRun({text:it.h,font:'Times New Roman',size:28,bold:true,color:'000000'})]}));
   if(it.p)ch.push(new D.Paragraph({spacing:{after:120},alignment:D.AlignmentType.JUSTIFIED,children:[new D.TextRun(it.p)]}));
   if(it.eq)ch.push(new D.Paragraph({spacing:{after:120},indent:{left:360},children:[new D.TextRun({text:it.eq,italics:true})]}));
@@ -765,7 +766,7 @@ $('#xDocx').onclick=async()=>{const b=$('#xDocx'),P=m=>$('#xDocxP').textContent=
   if(it.f){ch.push(new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:200},keepNext:true,children:[new D.ImageRun({data:b64u8(it.f),transformation:{width:480,height:373}})]}),new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{after:200},children:[new D.TextRun({text:it.cap,size:20})]}))}}
  const blob=await D.Packer.toBlob(new D.Document({styles:DSTY,creator:'RSM Studio',title:S.title,sections:[{properties:{page:{margin:{top:1134,bottom:1134,left:1134,right:1134}}},children:ch}]}));P('');await save(slug(S.title)+'-rsm-report.docx',blob)}catch(er){P('Failed: '+er.message)}b.disabled=false};
 $('#xPptx').onclick=async()=>{const b=$('#xPptx'),P=m=>$('#xPptxP').textContent=m;b.disabled=true;try{P('Loading PowerPoint engine…');await loadPptx();await plotlyReady;const items=await collect(P);P('Building slides…');
- const p=new PptxGenJS();p.layout='LAYOUT_WIDE';p.title=S.title;const s0=p.addSlide();s0.background={color:'0B3B3A'};s0.addText(S.title||'Response surface analysis',{x:.7,y:2.4,w:11.9,h:1.4,fontFace:'Times New Roman',fontSize:40,bold:true,color:'FFFFFF'});s0.addText('Response surface methodology · '+new Date().toLocaleDateString(),{x:.7,y:3.8,w:11.9,h:.6,fontSize:18,color:'C9F26B'});
+ const p=new PptxGenJS();p.layout='LAYOUT_WIDE';p.title=S.title;const s0=p.addSlide();s0.background={color:'0B3B3A'};s0.addText(S.title||'Response surface analysis',{x:.7,y:2.4,w:11.9,h:1.4,fontFace:'Times New Roman',fontSize:40,bold:true,color:'FFFFFF'});s0.addText('Response surface methodology · '+new Date().toLocaleDateString()+' · RSM Studio v'+VERSION,{x:.7,y:3.8,w:11.9,h:.6,fontSize:18,color:'C9F26B'});
  let sec='';const B=(on,pt)=>on?{type:'solid',pt,color:'000000'}:{type:'none'};
  for(const it of items){if(it.h){sec=it.h;continue}
   if(it.t){const t=it.t,H=t.head.length,rows=[];t.head.forEach((row,hi)=>{rows.push(row.map(c=>{c=typeof c==='object'?c:{t:c};return {text:String(c.t),options:{bold:true,colspan:c.span||1,align:'center',border:[B(hi===0,1.5),B(0),B(hi===H-1||c.grp,.75),B(0)]}}}))});

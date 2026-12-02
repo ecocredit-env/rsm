@@ -1,0 +1,20 @@
+name: Feature request
+description: Suggest a new design, analysis, graph or export option
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you need, and why?
+      description: Describe the research task this would help with.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How it could work. References to methods or other software are welcome.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you have considered

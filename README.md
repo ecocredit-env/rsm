@@ -1,5 +1,9 @@
 # RSM Studio
 
+[![tests](https://github.com/ecocredit-env/rsm/actions/workflows/tests.yml/badge.svg)](https://github.com/ecocredit-env/rsm/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![version](https://img.shields.io/badge/version-1.0.0-informational.svg)](CHANGELOG.md)
+
 A browser-based tool for **Response Surface Methodology (RSM)**: design an experiment, enter results as runs are completed, analyse the models, plot rotatable 3D response surfaces, optimise, and export manuscript-ready tables and figures to Word and PowerPoint.
 
 Everything runs in the browser in one HTML file. There is no server and no install, and your data stays on your machine.
@@ -49,16 +53,20 @@ Everything runs in the browser in one HTML file. There is no server and no insta
 
 ## Usage
 
-Open `index.html` in a modern browser (Chrome, Edge, Firefox or Safari). An internet connection is needed the first time, to load the plotting and export libraries from public CDNs.
+Use it online at **https://rsmstudio.org**, or open `index.html` in a modern browser (Chrome, Edge, Firefox or Safari). An internet connection is needed the first time, to load the plotting and export libraries from public CDNs.
 
-To host it, enable **GitHub Pages** for this repository (Settings → Pages → deploy from the `main` branch). The tool will then be available at `https://ecocredit-env.github.io/rsm/`.
+To host your own copy, enable **GitHub Pages** (Settings → Pages → deploy from the `main` branch).
 
 ## Files
 
-| File | Purpose |
+| Path | Purpose |
 |---|---|
 | `index.html` | The complete application (interface and statistics engine) |
-| `engine.js` | The statistics engine on its own: designs, least-squares fitting, ANOVA, diagnostics and desirability. It can be used from Node.js (`require('./engine.js')`) |
+| `engine.js` | The statistics engine on its own, usable from Node.js (`require('./engine.js')`) |
+| `docs/METHODS.md` | Every formula used, with references |
+| `validation/` | Validation report, reference datasets and results, reference generator, R `rsm` cross-check |
+| `tests/` | Automated test suite |
+| `examples/` | Ready-to-open example studies |
 
 ## Examples
 
@@ -72,7 +80,37 @@ The `examples/` folder holds ready-to-open datasets:
 
 ## Validation
 
-The regression coefficients, standard errors, p-values, model F-value and predicted R² were checked against NumPy/SciPy on a full CCD dataset and match to machine precision.
+RSM Studio's results have been verified in three ways (full details in [validation/VALIDATION.md](validation/VALIDATION.md)):
+
+- **Independent software.** Coefficients, standard errors, p-values, confidence intervals, Type III sums of squares, ANOVA, lack of fit, R², adjusted and predicted R², PRESS, VIF, leverage, studentised residuals and Cook's distance were compared with **statsmodels/SciPy** on 10 models. The largest relative difference is 2 × 10⁻¹¹, i.e. floating-point rounding.
+- **Published results.** A textbook central composite design example reproduces the published coefficients. A Box–Behnken study analysed in Design-Expert reproduces the published model F, lack-of-fit F and p, R² and adjusted R² exactly for four responses. Remaining differences are traced to the published table itself.
+- **R `rsm` package.** A cross-check script is provided in `validation/r/`.
+
+The formulas are documented in [docs/METHODS.md](docs/METHODS.md).
+
+## Testing
+
+```bash
+npm test
+```
+
+This runs 23 automated tests with Node.js 18 or newer, with no dependencies. The tests run on every push through GitHub Actions. Reference values are regenerated with `python validation/generate_reference.py` (requires numpy, scipy and statsmodels).
+
+## Citing RSM Studio
+
+If you use RSM Studio in published work, please cite the version you used:
+
+> Naik, M. R. (2026). *RSM Studio: browser-based response surface methodology* (Version 1.0.0) [Computer software]. https://github.com/ecocredit-env/rsm
+
+Citation metadata is in [CITATION.cff](CITATION.cff). GitHub's **Cite this repository** button gives APA and BibTeX formats. Each release is archived on Zenodo with a DOI.
+
+## Contributing
+
+Bug reports, validation checks against other software, and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## License
+
+[MIT](LICENSE) © 2026 M Renubabu Naik
 
 ## Libraries
 

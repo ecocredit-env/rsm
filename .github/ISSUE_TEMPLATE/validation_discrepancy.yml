@@ -1,0 +1,43 @@
+name: Validation discrepancy
+description: A result differs from Design-Expert, Minitab, R rsm, JMP or a published table
+labels: [validation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you — these reports directly improve the reliability of results used in research.
+  - type: input
+    id: quantity
+    attributes:
+      label: Which quantity differs?
+      placeholder: "Lack-of-fit F-value for response 'Yield', quadratic model"
+    validations:
+      required: true
+  - type: textarea
+    id: values
+    attributes:
+      label: Values
+      description: RSM Studio's value and the other program's (or the publication's) value.
+      placeholder: |
+        RSM Studio: 3.4966
+        Design-Expert 13: 3.87
+    validations:
+      required: true
+  - type: input
+    id: reference
+    attributes:
+      label: Reference software and version, or publication
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Data and model settings
+      description: Attach the run sheet (.csv) or project (.json). State the model order, transform and whether terms were removed.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: RSM Studio version
+      placeholder: "1.0.0"

@@ -1,0 +1,15 @@
+{
+  "name": "rsm-studio",
+  "version": "1.0.0",
+  "description": "Browser-based response surface methodology: design of experiments, ANOVA, 3D response surfaces, desirability optimisation and Word/PowerPoint export.",
+  "main": "engine.js",
+  "scripts": {
+    "test": "node --test tests/engine.test.js"
+  },
+  "keywords": ["response surface methodology", "design of experiments", "central composite design", "Box-Behnken", "ANOVA", "desirability"],
+  "author": "M Renubabu Naik",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/ecocredit-env/rsm.git" },
+  "homepage": "https://rsmstudio.org",
+  "engines": { "node": ">=18" }
+}
