@@ -110,7 +110,7 @@ Bug reports, validation checks against other software, and pull requests are wel
 
 ## License
 
-[MIT](LICENSE) © 2026 M Renubabu Naik
+[MIT](LICENSE) © 2026 Rintu Mahapatra
 
 ## Libraries
 
