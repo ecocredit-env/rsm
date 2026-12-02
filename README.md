@@ -84,7 +84,7 @@ The `examples/` folder holds ready-to-open datasets:
 RSM Studio's results have been verified in three ways (full details in [validation/VALIDATION.md](validation/VALIDATION.md)):
 
 - **Independent software.** Coefficients, standard errors, p-values, confidence intervals, Type III sums of squares, ANOVA, lack of fit, R², adjusted and predicted R², PRESS, VIF, leverage, studentised residuals and Cook's distance were compared with **statsmodels/SciPy** on 10 models. The largest relative difference is 2 × 10⁻¹¹, i.e. floating-point rounding.
-- **Published results.** A textbook central composite design example reproduces the published coefficients. A Box–Behnken study analysed in Design-Expert reproduces the published model F, lack-of-fit F and p, R² and adjusted R² exactly for four responses. Remaining differences are traced to the published table itself.
+- **Published results.** A textbook central composite design example reproduces the published coefficients. A Box–Behnken study analysed in Design-Expert reproduces the published model F, R² and adjusted R² for four responses, and their lack-of-fit statistics to within 0.002. Remaining differences are traced to the published table itself.
 - **R `rsm` package.** A cross-check script is provided in `validation/r/`.
 
 The formulas are documented in [docs/METHODS.md](docs/METHODS.md).

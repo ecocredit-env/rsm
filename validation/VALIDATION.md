@@ -7,7 +7,7 @@ This report documents how the statistical results of RSM Studio were verified. E
 | A. All model statistics on 10 fitted models | statsmodels 0.15 / SciPy 1.18 (independent code) | Agree to ≤ 2 × 10⁻¹¹ relative error |
 | B. Distribution functions (F, t, normal) | SciPy | Agree to ≤ 1 × 10⁻⁹ |
 | C. Published textbook CCD example | Printed regression coefficients | All 6 coefficients reproduced |
-| D. Published Design-Expert ANOVA table | Printed table (briquette Box–Behnken study) | 4 of 6 responses reproduced exactly; discrepancies explained below |
+| D. Published Design-Expert ANOVA table | Printed table (briquette Box–Behnken study) | 4 of 6 responses reproduced (one lack-of-fit F differs by 0.002); discrepancies explained below |
 | E. Design generation | Standard design definitions | CCD, Box–Behnken and factorial designs verified |
 | F. R `rsm` package | `validation/r/validate_rsm.R` | Script provided; see section F |
 
@@ -93,17 +93,17 @@ A Box–Behnken design (3 factors: particle size 150–850 µm, adhesive concent
 | Fixed carbon | Published | 833.14 | 1.22 | 0.4796 | 0.9993 | 0.9981 | 0.9926 |
 | | RSM Studio | **833.14** | **1.2218** | **0.4796** | **0.9993** | **0.9981** | **0.9926** |
 | Calorific value | Published | 138.60 | 1.2000 | 0.4850 | 0.9960 | 0.9888 | 0.9144 |
-| | RSM Studio | **138.60** | **1.1979** | **0.4851** | **0.9960** | **0.9888** | 0.9558 |
+| | RSM Studio | **138.60** | 1.1979 | 0.4851 | **0.9960** | **0.9888** | 0.9558 |
 | Volatile matter | Published | 170.39 | 3.87 | 0.2182 | 0.9942 | 0.9884 | 0.9682 |
 | | RSM Studio | 162.04 | 3.4966 | 0.2303 | 0.9966 | 0.9904 | 0.9529 |
 | Compressive strength | Published | 88.06 | 0.1507 | 0.8690 | 0.9955 | 0.9842 | 0.8327 |
 | | RSM Studio | 4.87 | 11745 | < 0.0001 | 0.8976 | 0.7134 | −0.6378 |
 
-Bold values agree with the published table to the printed precision.
+Bold values agree with the published table at its printed precision.
 
 **Findings**
 
-1. **Moisture, ash, fixed carbon and calorific value**: model F, lack-of-fit F and p, R² and adjusted R² are reproduced exactly.
+1. **Moisture, ash, fixed carbon and calorific value**: model F, lack-of-fit F and p, R² and adjusted R² match the published values at their printed precision, except the calorific-value lack-of-fit F and p (1.1979 and 0.4851 vs published 1.2000 and 0.4850).
 2. **Predicted R²**: RSM Studio's values equal statsmodels' PRESS-based values for all six responses (section A), and match the published value for fixed carbon. The published predicted R² values for moisture, ash and calorific value cannot be reproduced from the tabulated data by either program. The published value for ash (0.8327) is also identical to the one for compressive strength, which suggests a transcription error in the published table.
 3. **Volatile matter** is close but not identical, which is consistent with one tabulated observation differing from the value that was analysed.
 4. **Compressive strength** cannot be reproduced with the tabulated data. RSM Studio and statsmodels agree with each other; no response transformation (ln, log₁₀, √, inverse, inverse √) or backward elimination recovers the published statistics. The three centre-point values (2.96, 2.85, 2.97) are nearly identical, so the tabulated spread (up to 38.17) produces a very large lack-of-fit F. The published statistics were therefore most likely computed from different strength data.
