@@ -4,6 +4,13 @@ All notable changes to RSM Studio are recorded here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [1.1.0] – 2026-12-05
+
+### Added
+- Confirmation runs (test cases): enter a test setting, inside or outside the design, and its measured response to get the prediction, 95% prediction interval, error (%) and a confirmed / not-confirmed result. Extrapolated settings are flagged per factor and by leverage. The table is included in Word and PowerPoint reports.
+- Engine: `fit().interval(x, alpha)` returns prediction and confidence intervals and the leverage of any point.
+- Test comparing prediction and confidence intervals with statsmodels, at design points and at extrapolated points.
+
 ## [1.0.0] – 2026-12-02
 
 First public release.
@@ -17,5 +24,6 @@ First public release.
 - Export: Word and PowerPoint reports, CSV, PNG (300 dpi) and SVG figures, copy-to-clipboard tables and figures, project save and load.
 - Automated test suite (23 tests) against statsmodels/SciPy and published results; validation report; R `rsm` cross-check script; methods documentation.
 
-[Unreleased]: https://github.com/ecocredit-env/rsm/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/ecocredit-env/rsm/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/ecocredit-env/rsm/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/ecocredit-env/rsm/releases/tag/v1.0.0

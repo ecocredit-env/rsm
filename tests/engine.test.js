@@ -142,6 +142,22 @@ test('fit summary: sequential F-tests match nested-model ANOVA', () => {
   }
 });
 
+// ---------------------------------------------------------------- confirmation runs (prediction intervals)
+test('prediction and confidence intervals match statsmodels, inside and outside the design', () => {
+  const r = ref('montgomery_ccd.json'), f = RSM.fit(r.X, r.y, RSM.terms(2, 3)), P = r.quadratic.prediction;
+  P.points.forEach((x, i) => {
+    const iv = f.interval(x, 0.05);
+    close(iv.fit, P.mean[i], 1e-9, `fit at ${x}`);
+    close(iv.lo, P.obs_lo[i], 1e-7, `95% PI low at ${x}`);
+    close(iv.hi, P.obs_hi[i], 1e-7, `95% PI high at ${x}`);
+    close(iv.loMean, P.mean_lo[i], 1e-7, `95% CI low at ${x}`);
+    close(iv.hiMean, P.mean_hi[i], 1e-7, `95% CI high at ${x}`);
+  });
+  // an extrapolated point has a higher leverage than every design point
+  const hMax = Math.max(...f.h);
+  assert.ok(f.interval([-3, 0.5]).h0 > hMax && f.interval([0, 0]).h0 <= hMax);
+});
+
 // ---------------------------------------------------------------- published results
 test('published: textbook CCD coefficients (79.94, 0.995, 0.515, 0.25, -1.376, -1.001)', () => {
   const r = ref('montgomery_ccd.json'), f = RSM.fit(r.X, r.y, RSM.terms(2, 3));

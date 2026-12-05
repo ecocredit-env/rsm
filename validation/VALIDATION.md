@@ -11,7 +11,7 @@ This report documents how the statistical results of RSM Studio were verified. E
 | E. Design generation | Standard design definitions | CCD, Box–Behnken and factorial designs verified |
 | F. R `rsm` package | `validation/r/validate_rsm.R` | Script provided; see section F |
 
-All checks A–E run automatically in the test suite (`npm test`, 23 tests) on every push to GitHub, on Node.js 18, 20 and 22.
+All checks A–E run automatically in the test suite (`npm test`, 24 tests) on every push to GitHub, on Node.js 18, 20 and 22.
 
 ---
 
@@ -49,6 +49,8 @@ All checks A–E run automatically in the test suite (`npm test`, 23 tests) on e
 | Cook's distance | 4.8 × 10⁻¹³ |
 
 These differences are at the level of floating-point rounding: the results are numerically identical.
+
+Prediction and confidence intervals (used for confirmation runs) were also compared with statsmodels `get_prediction` at two design points and two extrapolated points, and agree to 10⁻⁷ or better.
 
 The fit-summary sequential F-tests (Linear vs mean, 2FI vs Linear, Quadratic vs 2FI) also agree to 10⁻⁶ or better, and the suggested model is *Quadratic* for both CCD datasets.
 
@@ -142,5 +144,5 @@ Every line should print `PASS`. Please record the output and R version in this s
 ```bash
 pip install numpy scipy statsmodels
 python validation/generate_reference.py   # regenerate reference values
-npm test                                   # run the 23 automated tests
+npm test                                   # run the 24 automated tests
 ```

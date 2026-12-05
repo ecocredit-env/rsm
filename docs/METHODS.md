@@ -184,7 +184,25 @@ $$D = \left(\prod_i d_i^{\,r_i}\right)^{1/\sum r_i}$$
 2. The 12 best points are refined by compass (pattern) search, halving the step from $0.25$ down to $10^{-4}$.
 3. Duplicate optima (within 0.02 coded units) are merged, and solutions are ranked by $D$.
 
-## 12. Numerical routines
+## 12. Confirmation runs (test cases)
+
+A test case is a setting $\mathbf{x}_0$, inside or outside the studied region, at which the experiment was run and a response $y_0$ measured.
+
+| Quantity | Formula |
+|---|---|
+| Prediction | $\hat y_0 = \mathbf{x}_0^\top\hat{\boldsymbol\beta}$ (back-transformed if a transform was used) |
+| Leverage of the test point | $h_0 = \mathbf{x}_0^\top\mathbf{C}\,\mathbf{x}_0$ |
+| 95 % prediction interval | $\hat y_0 \pm t_{0.025,\,df_E}\sqrt{MS_E\,(1 + h_0)}$ |
+| 95 % confidence interval of the mean | $\hat y_0 \pm t_{0.025,\,df_E}\sqrt{MS_E\,h_0}$ |
+| Error | $100\,\lvert y_0 - \hat y_0\rvert / \lvert y_0\rvert$ % |
+
+With a transform, the interval is computed on the transformed scale and both limits are back-transformed (and reordered for the inverse transform).
+
+A test case is **confirmed** when $y_0$ lies inside the 95 % prediction interval.
+
+A test case is reported as **extrapolated** when any factor lies outside the range spanned by the design runs. Its leverage is also compared with the largest design-point leverage, $h_0 / \max_i h_{ii}$. A ratio above 1 with every factor inside its range shows *hidden extrapolation*: a combination of levels the design does not support. Predictions and intervals are still given for extrapolated points, but the model was not fitted there.
+
+## 13. Numerical routines
 
 | Routine | Method |
 |---|---|

@@ -65,7 +65,7 @@ def lack_of_fit(X, y, sse, p):
     return dict(SSpe=sspe, dfpe=dfpe, SSLOF=sslof, dfLOF=dflof, fLOF=None, pLOF=None)
 
 
-def reference_fit(X, y, order):
+def reference_fit(X, y, order, pred_points=None):
     k = len(X[0])
     T = terms(k, order)
     M = matrix(X, T)
@@ -98,6 +98,11 @@ def reference_fit(X, y, order):
         stud=infl.resid_studentized_internal.tolist(), cooks=infl.cooks_distance[0].tolist(),
     )
     out.update(lack_of_fit(X, y, sse, p))
+    if pred_points is not None:
+        sf = res.get_prediction(matrix(pred_points, T)).summary_frame(alpha=0.05)
+        out["prediction"] = dict(points=[list(map(float, q)) for q in pred_points], mean=sf["mean"].tolist(),
+                                 mean_lo=sf["mean_ci_lower"].tolist(), mean_hi=sf["mean_ci_upper"].tolist(),
+                                 obs_lo=sf["obs_ci_lower"].tolist(), obs_hi=sf["obs_ci_upper"].tolist())
     return out
 
 
@@ -142,7 +147,9 @@ def main():
     rows = read_csv(os.path.join(DATA, "montgomery_ccd.csv"))
     X = [[float(r["x1"]), float(r["x2"])] for r in rows]
     y = [float(r["Yield (%)"]) for r in rows]
-    dump("montgomery_ccd.json", dict(X=X, y=y, quadratic=reference_fit(X, y, 3), linear=reference_fit(X, y, 1),
+    # prediction intervals at design points and outside the design (extrapolation)
+    pts = [[0, 0], [1, -1], [2, 2], [-3, 0.5]]
+    dump("montgomery_ccd.json", dict(X=X, y=y, quadratic=reference_fit(X, y, 3, pts), linear=reference_fit(X, y, 1),
                                      sequential=sequential(X, y)))
 
     # 2. Briquette Box-Behnken design: 3 factors, 15 runs, 6 responses

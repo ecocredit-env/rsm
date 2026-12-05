@@ -258,7 +258,13 @@ table.bk td:first-child,table.bk th:first-child{text-align:left}
   </aside>
   <div><div class="pane gl" style="margin-bottom:16px"><h1>Optimum conditions</h1><p class="lead" id="oLead">Set goals and press Find optimum.</p><div class="kpis" id="oKpi"></div></div>
   <div id="oOut"></div>
-  <figure class="paper" id="oFigWrap" hidden><figcaption id="oCap"></figcaption><div class="plot" id="pDes"></div><div class="acts" data-fig="pDes"></div></figure></div>
+  <figure class="paper" id="oFigWrap" hidden><figcaption id="oCap"></figcaption><div class="plot" id="pDes"></div><div class="acts" data-fig="pDes"></div></figure>
+  <div class="pane gl" id="cPane" style="margin:0 0 16px"><h2>Confirmation runs (test cases)</h2>
+   <p class="note" style="margin:0 0 10px">Run the experiment at any setting, inside or outside the studied range, and enter what you measured. Each result is compared with the model's prediction and its 95% prediction interval. Settings outside the design are allowed and flagged as extrapolation.</p>
+   <div class="scroll"><table class="grid" id="cGrid"></table></div>
+   <div class="row" style="margin-top:10px"><button class="btn sm" id="cAdd">+ Add test case</button><button class="btn sm" id="cOpt">Add the optimum as a test case</button></div>
+   <div id="cMsg"></div></div>
+  <div id="cOut"></div></div>
  </div>
 </section>
 <!-- EXPORT -->
@@ -375,6 +381,9 @@ const RSM = (() => {
       R2:SST>0?SSM/SST:NaN, adjR2:dfE>0?1-(SSE/dfE)/(SST/(n-1)):NaN, predR2:1-PRESS/SST, PRESS,
       sd:Math.sqrt(MSE), cv:100*Math.sqrt(MSE)/Math.abs(mean), adeq:dfE>0?(fmax-fmin)/Math.sqrt(p*MSE/n):NaN, coef,
       predict:x=>keep.reduce((s,e,j)=>s+beta[j]*evalT(e,x),0),
+      interval:(x,alpha=0.05)=>{const r=keep.map(e=>evalT(e,x)), h0=r.reduce((s,a,i)=>s+a*r.reduce((t,b,j)=>t+C[i][j]*b,0),0), fit=r.reduce((s,a,j)=>s+a*beta[j],0);
+        if(!(dfE>0)) return {fit,h0,se:NaN,lo:NaN,hi:NaN,loMean:NaN,hiMean:NaN};
+        const tc=tInv(alpha,dfE), se=Math.sqrt(MSE*(1+h0)), sm=Math.sqrt(MSE*h0); return {fit,h0,se,lo:fit-tc*se,hi:fit+tc*se,loMean:fit-tc*sm,hiMean:fit+tc*sm};},
       predSE:x=>{const r=keep.map(e=>evalT(e,x)); return Math.sqrt(MSE*r.reduce((s,a,i)=>s+a*r.reduce((t,b,j)=>t+C[i][j]*b,0),0));} };
   }
   // hierarchical backward elimination
@@ -423,11 +432,11 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isNum=v=>v!==null&&v!==''&&v!==undefined&&isFinite(+v);
 const L=RSM.L, lin=(a,b,n)=>[...Array(n)].map((_,i)=>a+(b-a)*i/(n-1));
-const KEY='rsm-studio-v1';const VERSION='1.0.0';document.querySelectorAll('.ver').forEach(e=>e.textContent=VERSION);
+const KEY='rsm-studio-v1';const VERSION='1.1.0';document.querySelectorAll('.ver').forEach(e=>e.textContent=VERSION);
 const EX=()=>({title:'Pyrolysis yield optimisation',design:{type:'ccd',alpha:'face',alphaV:1.5,k:3,centers:6},sortBy:'std',
  factors:[{name:'Temperature',unit:'°C',lo:300,hi:500},{name:'Heating rate',unit:'°C/min',lo:10,hi:20},{name:'Residence time',unit:'min',lo:45,hi:120}],
  responses:[{name:'Yield',unit:'wt%',cfg:{order:'auto',tr:'none',red:false},goal:{goal:'max',imp:3}}],
- runs:null,_y:[62.19,39.83,67.13,null,null,null,null,28.96,null,null,null,57.875,null,null,42.19,43.15,41.89,42.64,42.002,43.07]});
+ confirm:[{X:[40,10,45],Y:[49.76]}],runs:null,_y:[62.19,39.83,67.13,null,null,null,null,28.96,null,null,null,57.875,null,null,42.19,43.15,41.89,42.64,42.002,43.07]});
 let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.factors){S=EX();buildRuns();S.runs.forEach((r,i)=>r.Y[0]=S._y[i]);delete S._y;}
 let ver=0,cache={},saveT;
@@ -618,11 +627,11 @@ $('#v-design').addEventListener('change',e=>{const t=e.target,d=S.design;
  if(t.id==='dC'){d.centers=Math.max(0,Math.min(12,+t.value||0));pendingGen()}
  if(t.dataset.r!==undefined)renderDesign();
 });
-function syncK(){const k=S.design.k;while(S.factors.length<k)S.factors.push({name:'Factor '+L(S.factors.length),unit:'',lo:0,hi:1});S.factors.length=k;touch()}
+function syncK(){const k=S.design.k;while(S.factors.length<k)S.factors.push({name:'Factor '+L(S.factors.length),unit:'',lo:0,hi:1});S.factors.length=k;S.confirm=[];touch()}
 function pendingGen(){$('#genNote').textContent='Settings changed — press Generate design to rebuild the run sheet.';touch()}
-$('#addR').onclick=()=>{S.responses.push({name:'Response '+(S.responses.length+1),unit:'',cfg:{order:'auto',tr:'none',red:false},goal:{goal:'none',imp:3}});S.runs.forEach(r=>r.Y.push(null));touch();renderDesign()};
+$('#addR').onclick=()=>{S.responses.push({name:'Response '+(S.responses.length+1),unit:'',cfg:{order:'auto',tr:'none',red:false},goal:{goal:'none',imp:3}});S.runs.forEach(r=>r.Y.push(null));(S.confirm||[]).forEach(c=>c.Y.push(null));touch();renderDesign()};
 $('#rBody').addEventListener('click',e=>{const b=e.target.closest('[data-delr]');if(!b)return;const i=+b.dataset.delr;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Delete?';b.style.color='var(--coral)';setTimeout(()=>{b.dataset.arm='';b.textContent='×';b.style.color=''},3000);return}
- S.responses.splice(i,1);S.runs.forEach(r=>r.Y.splice(i,1));touch();renderDesign()});
+ S.responses.splice(i,1);S.runs.forEach(r=>r.Y.splice(i,1));(S.confirm||[]).forEach(c=>c.Y.splice(i,1));touch();renderDesign()});
 let genArm=0;$('#gen').onclick=()=>{const has=S.runs.some(r=>r.Y.some(isNum));if(has&&!genArm){genArm=1;$('#gen').textContent='Replace run sheet (data will be cleared)?';setTimeout(()=>{genArm=0;$('#gen').textContent='Generate design'},4000);return}
  genArm=0;$('#gen').textContent='Generate design';buildRuns();S.sortBy='std';touch();$('#genNote').textContent=`Generated ${S.runs.length} runs.`;renderDesign();toast('Design generated')};
 
@@ -709,7 +718,7 @@ function renderOpt(){$('#oGoals').innerHTML=S.responses.map((r,ri)=>{const a=ana
  <div><label class="f">Importance</label><select data-g="${ri}" data-k="imp">${[1,2,3,4,5].map(v=>`<option${+g.imp===v?' selected':''}>${v}</option>`).join('')}</select></div>
  <div><label class="f">Lower</label><input type="number" data-g="${ri}" data-k="lo" value="${esc(g.lo)}"></div><div><label class="f">Upper</label><input type="number" data-g="${ri}" data-k="hi" value="${esc(g.hi)}"></div>
  ${g.goal==='target'?`<div><label class="f">Target</label><input type="number" data-g="${ri}" data-k="target" value="${esc(g.target)}"></div>`:''}</div></div>`}).join('');
- if(OPT)showOpt()}
+ if(OPT)showOpt();renderConfirm()}
 $('#oGoals').addEventListener('change',e=>{const t=e.target;if(t.dataset.g===undefined)return;const g=S.responses[+t.dataset.g].goal;g[t.dataset.k]=t.dataset.k==='goal'?t.value:+t.value;touch();if(t.dataset.k==='goal')renderOpt()});
 $('#oRun').onclick=()=>{const k=S.factors.length,ms=[],gs=[];S.responses.forEach((r,ri)=>{const a=analyze(ri);if(a.err||r.goal.goal==='none')return;ms.push({predict:a.pred});gs.push({goal:r.goal.goal,lo:+r.goal.lo,hi:+r.goal.hi,target:+r.goal.target,imp:+r.goal.imp||3})});
  if(!ms.length){toast('Set a goal for at least one response that has a model');return}const res=RSM.optimize(ms,gs,k,$('#oAx').checked?alphaVal():1);OPT={res:res.best,D:res.D};showOpt()};
@@ -717,6 +726,39 @@ function showOpt(){const b=OPT.res[0];$('#oLead').textContent=b.D>0?`Highest des
  $('#oKpi').innerHTML=[...S.factors.map((f,i)=>[f.name,`${fmt(toAct(i,b.x[i]))} ${f.unit||''}`]),...S.responses.map((r,ri)=>{const a=analyze(ri);return [r.name+' (pred.)',a.err?'—':`${fmt(a.pred(b.x))} ${r.unit||''}`]}),['Desirability',b.D.toFixed(3)]].map(([x,y])=>`<div class="kpi"><span>${esc(x)}</span><strong>${esc(y)}</strong></div>`).join('');
  const t=T_opt(OPT.res);$('#oOut').innerHTML=tblHTML(t);
  if(S.factors.length>=2){$('#oFigWrap').hidden=false;const fig=figDes(b.x);$('#oCap').innerHTML=`<b>Figure.</b> ${esc(FIG.cap_pDes=`Desirability surface over ${S.factors[0].name} and ${S.factors[1].name} at the optimum.`)}`;draw('pDes',fig)}}
+
+// ---------- CONFIRMATION RUNS (test cases) ----------
+const nf=v=>String(+(+v).toPrecision(6));
+function dataRange(i){const v=S.runs.map(r=>+r.X[i]).filter(isFinite);return [Math.min(...v),Math.max(...v)]}
+function confirmCalc(){S.confirm=S.confirm||[];const out=[];
+ S.confirm.forEach((c,ti)=>{const xc=c.X.map((v,i)=>(+v-(+S.factors[i].lo+ +S.factors[i].hi)/2)/((S.factors[i].hi-S.factors[i].lo)/2));
+  const outside=S.factors.map((f,i)=>{const [lo,hi]=dataRange(i);return (+c.X[i]<lo-1e-9||+c.X[i]>hi+1e-9)?{i,lo,hi,v:+c.X[i]}:null}).filter(Boolean);
+  S.responses.forEach((r,ri)=>{const a=analyze(ri);if(a.err){out.push({ti,ri,err:true});return}
+   const iv=a.f.interval(xc,0.05),T=a.T,hMax=Math.max(...a.f.h);
+   const p=T.inv(iv.fit),b1=T.inv(iv.lo),b2=T.inv(iv.hi),lo=Math.min(b1,b2),hi=Math.max(b1,b2);
+   const obs=isNum(c.Y[ri])?+c.Y[ri]:null,errp=obs!==null&&obs!==0?Math.abs(obs-p)/Math.abs(obs)*100:NaN;
+   const within=obs!==null&&isFinite(lo)?(obs>=lo&&obs<=hi):null;
+   out.push({ti,ri,p,lo,hi,obs,errp,within,outside,lev:iv.h0/hMax,hidden:!outside.length&&iv.h0>hMax*1.0001})})});
+ return out}
+function T_confirm(res){res=res||confirmCalc();const rows=res.filter(o=>!o.err).map(o=>[`Test ${o.ti+1}`,S.responses[o.ri].name,fmt(o.p),fmt(o.lo),fmt(o.hi),o.obs===null?'—':fmt(o.obs),isFinite(o.errp)?o.errp.toFixed(2):'—',o.within===null?'—':o.within?'Within PI':'Outside PI']);
+ const notes=['Error = |observed − predicted| / observed × 100. A test case is confirmed when the observed value lies within the 95% prediction interval (PI).'];
+ S.confirm.forEach((c,ti)=>{const o=res.find(q=>q.ti===ti&&!q.err);if(!o)return;
+  if(o.outside.length)notes.push(`Test ${ti+1} is outside the design (extrapolation): ${o.outside.map(q=>`${S.factors[q.i].name} = ${nf(q.v)}${S.factors[q.i].unit?' '+S.factors[q.i].unit:''}, studied ${nf(q.lo)}–${nf(q.hi)}${S.factors[q.i].unit?' '+S.factors[q.i].unit:''}`).join('; ')}; leverage ${o.lev.toFixed(1)}× the largest design point.`);
+  else if(o.hidden)notes.push(`Test ${ti+1} lies inside every factor range but beyond the design's support (leverage ${o.lev.toFixed(1)}× the largest design point).`)});
+ return {id:'t-conf',label:'Table',caption:'Confirmation runs: observed versus predicted values with 95% prediction intervals.',
+  head:[['Test','Response','Predicted','95% PI low','95% PI high','Observed','Error (%)','Result']],rows,note:notes.join(' ')}}
+function renderConfirm(){S.confirm=S.confirm||[];const F=S.factors,R=S.responses;
+ $('#cGrid').innerHTML=`<thead><tr><th>Test</th>${F.map((f,i)=>`<th>${L(i)}: ${esc(f.name)}${f.unit?` (${esc(f.unit)})`:''}</th>`).join('')}${R.map((r,ri)=>`<th>Observed ${esc(rl(ri))}</th>`).join('')}<th></th></tr></thead><tbody>${S.confirm.map((c,ti)=>`<tr><td class="n">${ti+1}</td>${F.map((f,i)=>`<td><input inputmode="decimal" data-ct="${ti}" data-c="x${i}" value="${esc(c.X[i])}" aria-label="Test ${ti+1} ${esc(f.name)}"></td>`).join('')}${R.map((r,ri)=>`<td><input inputmode="decimal" class="y${isNum(c.Y[ri])?' has':''}" data-ct="${ti}" data-c="y${ri}" value="${isNum(c.Y[ri])?esc(c.Y[ri]):''}" aria-label="Test ${ti+1} observed ${esc(r.name)}"></td>`).join('')}<td><button class="x" data-delc="${ti}" aria-label="Delete test case">×</button></td></tr>`).join('')}</tbody>`;
+ confirmShow()}
+function confirmShow(){if(!S.confirm.length){$('#cOut').innerHTML='';$('#cMsg').innerHTML='<p class="note">No test cases yet.</p>';return}
+ const res=confirmCalc(),ok=res.filter(o=>o.within===true).length,tot=res.filter(o=>o.within!==null).length,ext=new Set(res.filter(o=>!o.err&&o.outside&&o.outside.length).map(o=>o.ti)).size;
+ $('#cMsg').innerHTML=`<div class="kpis" style="margin-top:12px"><div class="kpi"><span>Within 95% PI</span><strong>${ok} / ${tot}</strong></div><div class="kpi"><span>Test cases</span><strong>${S.confirm.length}</strong></div><div class="kpi"><span>Extrapolated</span><strong>${ext}</strong></div></div>`+(ext?'<div class="warn">Extrapolated test cases lie outside the studied range. The model was not fitted there, so a large error is a warning about the model\'s range rather than about the measurement.</div>':'');
+ const t=T_confirm(res);t.no='';$('#cOut').innerHTML=tblHTML(t)}
+$('#cGrid').addEventListener('input',e=>{const t=e.target;if(!t.dataset.c)return;const c=S.confirm[+t.dataset.ct],k=t.dataset.c,v=t.value.trim().replace(',','.');const num=v===''?null:(isFinite(+v)?+v:null);
+ if(k[0]==='x'){if(num!==null)c.X[+k.slice(1)]=num}else{c.Y[+k.slice(1)]=num;t.classList.toggle('has',num!==null)}touch();clearTimeout(confirmShow._t);confirmShow._t=setTimeout(confirmShow,150)});
+$('#cGrid').addEventListener('click',e=>{const b=e.target.closest('[data-delc]');if(!b)return;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='?';setTimeout(()=>{b.dataset.arm='';b.textContent='×'},2500);return}S.confirm.splice(+b.dataset.delc,1);touch();renderConfirm()});
+$('#cAdd').onclick=()=>{S.confirm=S.confirm||[];S.confirm.push({X:S.factors.map(f=>(+f.lo+ +f.hi)/2),Y:S.responses.map(()=>null)});touch();renderConfirm()};
+$('#cOpt').onclick=()=>{if(!OPT){toast('Run Find optimum first');return}S.confirm=S.confirm||[];S.confirm.push({X:OPT.res[0].x.map((c,i)=>+toAct(i,c).toPrecision(6)),Y:S.responses.map(()=>null)});touch();renderConfirm();toast('Optimum added — run it and enter the measured values')};
 function figDes(x0){const i=0,j=1,a0=analyze(S.responses.findIndex((r,ri)=>!analyze(ri).err));const g=gridZ(a0,i,j,x0,41,x=>OPT.D(x));
  return {data:[{type:'surface',x:g.xs,y:g.ys,z:g.z,colorscale:'Viridis',cmin:0,cmax:1,colorbar:{title:{text:'Desirability',side:'right'},thickness:16,outlinewidth:0},contours:{z:{show:true,usecolormap:true,project:{z:true}}}},
   {type:'scatter3d',mode:'markers',x:[toAct(i,x0[i])],y:[toAct(j,x0[j])],z:[OPT.res[0].D],marker:{size:7,color:'#e0262f',line:{color:'#000',width:1}},hovertemplate:'Optimum<extra></extra>'}],
@@ -753,6 +795,7 @@ async function collect(prog){const items=[],withFig=$('#xFig').checked,all=$('#x
   for(const k of ['pva','norm','rvp','pert','pareto'])await F(buildFig(a,k,0,1,hold,o),capOf(a,k,0,1,hold));
   const pairs=[];for(let i=0;i<S.factors.length;i++)for(let j=i+1;j<S.factors.length;j++)pairs.push([i,j]);
   for(const [i,j] of (all?pairs:pairs.slice(0,1))){await F(figSurface(a,i,j,hold,o),capOf(a,'surface',i,j,hold));if(all)await F(figContour(a,i,j,hold,o),capOf(a,'contour',i,j,hold))}}
+ if((S.confirm||[]).some(c=>c.Y.some(isNum))){items.push({h:`${sec++}. Confirmation runs`});T(T_confirm())}
  if(OPT){items.push({h:`${sec}. Optimisation`});T(T_opt(OPT.res));if(withFig&&S.factors.length>=2)await F(figDes(OPT.res[0].x),'Desirability surface at the optimum.')}
  return items}
 function designText(){const d=S.design,nm={ccd:'central composite design (CCD)',bbd:'Box–Behnken design (BBD)',ff3:'three-level full factorial design',ff2:'two-level factorial design'}[d.type];const cnt={};S.runs.forEach(r=>cnt[r.type]=(cnt[r.type]||0)+1);
@@ -818,7 +861,7 @@ function csvBuild(){const fc=CSVD.cols.filter(o=>o.use==='factor'),rc=CSVD.cols.
  const lab=c=>isCen(c)?'Centre':type==='ccd'?(isAx(c)?'Axial':'Factorial'):type==='bbd'?'Edge':'Factorial';
  const runs=CSVD.body.map((r,i)=>({std:sc&&isFinite(+r[sc.c])?+r[sc.c]:i+1,run:rn&&isFinite(+r[rn.c])?+r[rn.c]:i+1,type:tc&&r[tc.c]?r[tc.c].replace(/^center$/i,'Centre'):lab(C[i]),X:X[i],
   Y:rc.map(o=>{const v=String(r[o.c]??'').replace(',','.');return v!==''&&isFinite(+v)?+v:null})}));
- return {title:$('#csvTitle').value.trim()||'Imported study',design:{type,alpha,alphaV,k,centers:C.filter(isCen).length},sortBy:'std',factors,
+ return {confirm:[],title:$('#csvTitle').value.trim()||'Imported study',design:{type,alpha,alphaV,k,centers:C.filter(isCen).length},sortBy:'std',factors,
   responses:rc.map(o=>Object.assign(splitName(o.hd),{cfg:{order:'auto',tr:'none',red:false},goal:{goal:'none',imp:3}})),runs}}
 function csvGuess(){try{const p=csvBuild(),nm={ccd:'central composite',bbd:'Box–Behnken',ff3:'3-level factorial',ff2:'2-level factorial'}[p.design.type];
  $('#csvGuess').textContent=`Detected: ${nm} design${p.design.type==='ccd'?` (α = ${p.design.alphaV})`:''}, ${p.factors.length} factors (${p.factors.map(f=>`${f.name} ${+(+f.lo).toPrecision(6)}–${+(+f.hi).toPrecision(6)}${f.unit?' '+f.unit:''}`).join('; ')}), ${p.responses.length} response${p.responses.length>1?'s':''}, ${p.design.centers} centre point${p.design.centers===1?'':'s'}.`;$('#csvErr').hidden=true;$('#csvOk').disabled=false}
@@ -836,7 +879,7 @@ const MENU=[
  {v:'data',t:'Data',badge:1,items:[['Run sheet',go('data')],['Randomise run order',go('data',clk('#rand'))],['Add a run',go('data',clk('#addRun'))],['Import CSV…',go('data',clk('#csvIn'))]]},
  {v:'analysis',t:'Analyze',items:[['Model summary (all responses)',go('analysis',to('#f-t-sum'))],['Fit summary',go('analysis',()=>to('#f-t-fs'+AR)())],['ANOVA',go('analysis',()=>to('#f-t-an'+AR)())],['Fit statistics',go('analysis',()=>to('#f-t-st'+AR)())],['Coefficients',go('analysis',()=>to('#f-t-co'+AR)())],['Equations & interpretation',go('analysis',to('#eqbox'))]]},
  {v:'graphs',t:'Visualize',items:KINDS.map(([k,t])=>[t,go('graphs',()=>{G.kind=k;renderGraphs()})])},
- {v:'optimize',t:'Optimize',items:[['Set goals',go('optimize',to('#oGoals'))],['Find optimum',go('optimize',clk('#oRun'))]]},
+ {v:'optimize',t:'Optimize',items:[['Set goals',go('optimize',to('#oGoals'))],['Find optimum',go('optimize',clk('#oRun'))],['Confirmation runs (test cases)',go('optimize',to('#cPane'))]]},
  {v:'export',t:'Export',items:[['Word report (.docx)',go('export',clk('#xDocx'))],['PowerPoint deck (.pptx)',go('export',clk('#xPptx'))],['Run sheet (.csv)',go('export',clk('#xCsv'))]]}];
 const ACT=[];
 const mItems=(items,grp)=>items.map(([t,f])=>{ACT.push({t,g:grp,f});return `<button data-a="${ACT.length-1}">${esc(t)}</button>`}).join('');

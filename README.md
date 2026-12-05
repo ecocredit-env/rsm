@@ -46,6 +46,11 @@ Everything runs in the browser in one HTML file. There is no server and no insta
 - Derringer–Suich desirability with maximise, minimise, target or in-range goals and an importance for each response
 - Rotatable 3D desirability surface
 
+**Confirmation runs (test cases)**
+- Enter any test setting, inside or outside the design, with its measured result
+- Prediction, 95% prediction interval, error (%) and a confirmed / not-confirmed verdict
+- Extrapolation flagged per factor, with the test point's leverage relative to the design
+
 **Export**
 - Full Word report (.docx) and PowerPoint deck (.pptx) with booktabs-style tables and 300 dpi figures
 - Copy any table straight into Word or PowerPoint, or download it as CSV or .docx
@@ -95,7 +100,7 @@ The formulas are documented in [docs/METHODS.md](docs/METHODS.md).
 npm test
 ```
 
-This runs 23 automated tests with Node.js 18 or newer, with no dependencies. The tests run on every push through GitHub Actions. Reference values are regenerated with `python validation/generate_reference.py` (requires numpy, scipy and statsmodels).
+This runs 24 automated tests with Node.js 18 or newer, with no dependencies. The tests run on every push through GitHub Actions. Reference values are regenerated with `python validation/generate_reference.py` (requires numpy, scipy and statsmodels).
 
 ## Citing RSM Studio
 

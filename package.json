@@ -1,6 +1,6 @@
 {
   "name": "rsm-studio",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Browser-based response surface methodology: design of experiments, ANOVA, 3D response surfaces, desirability optimisation and Word/PowerPoint export.",
   "main": "engine.js",
   "scripts": {

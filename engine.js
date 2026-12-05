@@ -97,6 +97,9 @@ const RSM = (() => {
       R2:SST>0?SSM/SST:NaN, adjR2:dfE>0?1-(SSE/dfE)/(SST/(n-1)):NaN, predR2:1-PRESS/SST, PRESS,
       sd:Math.sqrt(MSE), cv:100*Math.sqrt(MSE)/Math.abs(mean), adeq:dfE>0?(fmax-fmin)/Math.sqrt(p*MSE/n):NaN, coef,
       predict:x=>keep.reduce((s,e,j)=>s+beta[j]*evalT(e,x),0),
+      interval:(x,alpha=0.05)=>{const r=keep.map(e=>evalT(e,x)), h0=r.reduce((s,a,i)=>s+a*r.reduce((t,b,j)=>t+C[i][j]*b,0),0), fit=r.reduce((s,a,j)=>s+a*beta[j],0);
+        if(!(dfE>0)) return {fit,h0,se:NaN,lo:NaN,hi:NaN,loMean:NaN,hiMean:NaN};
+        const tc=tInv(alpha,dfE), se=Math.sqrt(MSE*(1+h0)), sm=Math.sqrt(MSE*h0); return {fit,h0,se,lo:fit-tc*se,hi:fit+tc*se,loMean:fit-tc*sm,hiMean:fit+tc*sm};},
       predSE:x=>{const r=keep.map(e=>evalT(e,x)); return Math.sqrt(MSE*r.reduce((s,a,i)=>s+a*r.reduce((t,b,j)=>t+C[i][j]*b,0),0));} };
   }
   // hierarchical backward elimination
